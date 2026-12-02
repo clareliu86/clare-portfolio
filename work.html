@@ -412,6 +412,7 @@
       gap: 0 16px;
       margin-bottom: 8px;
     }
+    .case-player-heading { justify-content: flex-end; }
     .project-demo-link { display: inline-flex; align-items: center; }
     .project-demo-frame {
       display: block;
@@ -747,7 +748,7 @@
     .map-image:focus-visible { outline-color: #fff; }
     .case-stat { font: 500 1.2rem/1.2 var(--mono); }
     .case-player-shell {
-      height: clamp(min(27rem, 60dvh), 75dvh, min(48rem, calc(100dvh - var(--project-top) - 32px)));
+      height: clamp(min(27rem, max(15rem, 60dvh)), 75dvh, min(48rem, calc(100dvh - var(--project-top) - 32px - 52px)));
       overflow: hidden;
       background: #111;
       scroll-margin-top: 16px;
@@ -847,7 +848,7 @@
     <div class="content">
       <header class="intro columns">
         <h1 class="sr-only" data-zh="精选作品">Selected work</h1>
-        <p data-zh="我是 Clare LIU，设计实践涵盖视觉传播、信息设计与网页体验。">I’m Clare LIU, a designer working across visual communication, information design and web experiences.</p>
+        <p data-zh="我是刘晨Clare，设计实践涵盖视觉传播、信息设计与网页体验">I’m Clare LIU, a designer working across visual communication, information design and web experiences.</p>
         <p class="disciplines"><span data-zh="视觉识别">Visual identity</span><br><span data-zh="信息设计">Information design</span><br><span data-zh="网页与印刷">Web and print</span></p>
       </header>
 
@@ -1303,10 +1304,21 @@
     });
 
     function showParadise(story, chinese) {
+      const gameUrl = 'paradise.html';
+      const playerSection = textElement('section', '', 'project-demo');
+      const heading = textElement('header', '', 'project-demo-heading case-player-heading');
+      const gameLink = textElement('a', chinese ? '打开网页游戏' : 'Open the web game',
+        'project-action project-demo-link');
+      gameLink.href = gameUrl;
+      gameLink.target = '_blank';
+      gameLink.rel = 'noopener noreferrer';
+      heading.append(gameLink);
+
       const playerShell = textElement('div', '', 'case-player-shell');
       const player = document.createElement('iframe');
       player.className = 'case-player';
       playerShell.append(player);
+      playerSection.append(heading, playerShell);
       player.allow = 'autoplay';
       player.title = chinese ? 'Paradise 网页游戏' : 'Paradise browser game';
       let inView = false;
@@ -1318,7 +1330,7 @@
         }, targetOrigin);
       }
       player.addEventListener('load', reportVisibility);
-      player.src = 'paradise.html';
+      player.src = gameUrl;
       const launch = () => {
         playerShell.scrollIntoView({ block: 'start' });
         player.focus({ preventScroll: true });
@@ -1354,7 +1366,7 @@
         showProject(next, chinese ? next.zh : next.en, chinese)));
       projectActions.replaceChildren(caseAction(story.play, launch),
         caseAction(story.read, () => brief.scrollIntoView({ block: 'start' })));
-      projectGallery.replaceChildren(playerShell, brief, journey, loop, clues, endings, map, outcome);
+      projectGallery.replaceChildren(playerSection, brief, journey, loop, clues, endings, map, outcome);
       playerVisibilityObserver = new IntersectionObserver(([entry]) => {
         inView = entry.isIntersecting && entry.intersectionRatio >= .15;
         reportVisibility();
