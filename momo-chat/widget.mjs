@@ -58,6 +58,7 @@ const suggestions = widget.querySelector('.momo-suggestions');
 const history = [];
 let pending = false;
 let mode = endpoint ? 'ai' : 'quick';
+let skipModelUntil = 0;
 let currentQuestions = ['play', 'interaction', 'contact'];
 
 const pageLanguage = () => document.documentElement.lang.toLowerCase().startsWith('zh') ? 'zh' : 'en';
@@ -132,13 +133,13 @@ function addMessage(role, content, links = [], lang = pageLanguage()) {
 }
 
 async function requestReply(messages, lang) {
-  if (endpoint) {
+  if (endpoint && Date.now() >= skipModelUntil) {
     try {
       const result = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ messages, lang }),
-        signal: AbortSignal.timeout(18_000)
+        signal: AbortSignal.timeout(12_000)
       });
       if (result.ok) {
         const answer = await result.json();
@@ -147,6 +148,7 @@ async function requestReply(messages, lang) {
     } catch {
       // The public project answers remain available if the online service is down.
     }
+    skipModelUntil = Date.now() + 30_000;
   }
   return { ...quickAnswer(messages, lang), mode: 'quick' };
 }
