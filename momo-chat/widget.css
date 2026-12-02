@@ -1,0 +1,160 @@
+.momo-chat {
+  --momo-ink: #23343e;
+  --momo-muted: #4c606e;
+  --momo-accent: #284a66;
+  --momo-soft: #eaf3f6;
+  --momo-rule: #ccdbe2;
+  color: var(--momo-ink);
+  font: 400 .925rem/1.5 'Instrument Sans', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+}
+.momo-chat *, .momo-chat *::before { box-sizing: border-box; }
+.momo-chat h2, .momo-chat p { margin: 0; }
+.momo-chat button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.momo-chat :focus-visible { outline: 2px solid var(--momo-accent); outline-offset: 3px; }
+.momo-avatar {
+  display: block;
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 46% 32%, #f6fafb 0 14%, #dfedf4 75%);
+}
+.momo-avatar::before {
+  content: '';
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: url('./momo-sheet.webp') calc(800% / 11) 0 / 1200% 100% no-repeat;
+}
+.momo-launcher {
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 5px 15px 5px 5px;
+  min-height: 48px;
+  border: 1px solid var(--momo-rule);
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 5px 19px rgb(28 45 56 / 14%);
+}
+.momo-launcher-label { font-weight: 650; }
+.momo-dialog {
+  position: fixed;
+  inset: auto max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) auto;
+  width: min(390px, calc(100vw - 32px));
+  height: min(530px, calc(100vh - 32px));
+  height: min(530px, calc(100dvh - 32px));
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  margin: 0;
+  border: 1px solid var(--momo-rule);
+  border-radius: 22px;
+  background: #f8fafb;
+  color: var(--momo-ink);
+  box-shadow: 0 15px 55px rgb(28 45 56 / 22%);
+  overflow: hidden;
+}
+.momo-dialog[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+.momo-dialog::backdrop { background: rgb(23 42 53 / 10%); }
+.momo-header {
+  display: flex;
+  gap: 11px;
+  align-items: center;
+  padding: 14px 16px;
+  background: #fff;
+  border-bottom: 1px solid var(--momo-rule);
+}
+.momo-header h2 { font-size: 1.125rem; line-height: 1.2; font-weight: 700; }
+.momo-header .momo-subtitle { margin-top: 3px; color: var(--momo-muted); font-size: .81rem; }
+.momo-close {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  margin-left: auto;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+}
+.momo-close span { font-size: 1.55rem; line-height: 1; }
+.momo-close:hover, .momo-suggestions button:hover, .momo-actions a:hover { background: var(--momo-soft); }
+.momo-scroll { overflow-y: auto; overscroll-behavior: contain; padding: 16px; }
+.momo-chat .momo-welcome,
+.momo-message {
+  width: fit-content;
+  max-width: 92%;
+  padding: 10px 12px;
+  border: 1px solid var(--momo-rule);
+  border-radius: 4px 15px 15px 15px;
+  background: #fff;
+  overflow-wrap: anywhere;
+}
+.momo-log { display: grid; gap: 10px; margin-top: 10px; }
+.momo-user {
+  justify-self: end;
+  border-color: transparent;
+  border-radius: 15px 4px 15px 15px;
+  background: var(--momo-soft);
+}
+.momo-message p { white-space: pre-wrap; }
+.momo-actions, .momo-suggestions { display: flex; flex-wrap: wrap; gap: 6px; }
+.momo-actions { margin-top: 7px; }
+.momo-actions a, .momo-suggestions button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 4px 9px;
+  border: 1px solid var(--momo-rule);
+  border-radius: 9px;
+  background: #fff;
+  color: var(--momo-accent);
+  text-decoration: none;
+  font-size: .8rem;
+}
+.momo-actions a::after { content: '↗'; margin-left: 5px; }
+.momo-controls { padding: 9px 14px 8px; border-top: 1px solid var(--momo-rule); background: #fff; }
+.momo-suggestions:not(:empty) { margin-bottom: 8px; }
+.momo-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 7px; }
+.momo-form input {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 10px;
+  font: inherit;
+  font-size: 1rem;
+  color: var(--momo-ink);
+  border: 1px solid var(--momo-rule);
+  border-radius: 10px;
+  background: #f8fafb;
+}
+.momo-form input::placeholder { color: var(--momo-muted); font-size: .87rem; }
+.momo-form .momo-send { border: 0; border-radius: 10px; background: var(--momo-accent); color: #fff; padding: 0 13px; }
+.momo-chat button:disabled { opacity: .55; cursor: default; }
+.momo-chat .momo-status { margin-top: 4px; min-height: 1.2em; font-size: .73rem; color: var(--momo-muted); }
+.momo-reader {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@media (max-width: 460px) {
+  .momo-dialog {
+    inset: auto 8px max(8px, env(safe-area-inset-bottom)) 8px;
+    width: auto;
+    height: min(540px, calc(100dvh - 16px));
+    border-radius: 17px;
+  }
+}
