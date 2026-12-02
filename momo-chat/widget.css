@@ -58,10 +58,13 @@
   border-radius: 50% 50% 15% 50%;
 }
 .momo-launcher:hover, .momo-launcher[aria-expanded="true"] { border-color: rgb(246 250 239 / 58%); }
-.momo-launcher-label {
-  font-size: 1rem;
+.momo-launcher-dots {
+  font-size: 1.125rem;
   font-weight: 750;
-  text-shadow: 0 1px 4px rgb(14 21 16 / 82%);
+  line-height: 1;
+  letter-spacing: 3px;
+  text-indent: 3px;
+  text-shadow: 0 1px 3px rgb(14 21 16 / 65%);
 }
 .momo-dialog {
   position: fixed;

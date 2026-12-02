@@ -22,7 +22,7 @@ const widget = document.createElement('aside');
 widget.className = 'momo-chat';
 widget.innerHTML = `
   <button type="button" class="momo-launcher" aria-haspopup="dialog" aria-expanded="false" aria-controls="momo-dialog">
-    <span class="momo-launcher-label">${assistantName}</span>
+    <span class="momo-launcher-dots" aria-hidden="true">•••</span>
   </button>
   <dialog class="momo-dialog" id="momo-dialog" aria-labelledby="momo-title">
     <header class="momo-header">
