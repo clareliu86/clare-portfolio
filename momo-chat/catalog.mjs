@@ -1,3 +1,5 @@
+export const assistantName = 'CC';
+
 function project(title, id, zh, en) {
   return { title, href: 'work.html?project=' + id, zh, en };
 }
@@ -89,6 +91,10 @@ export function quickAnswer(messages, lang) {
   const aboutParadise = specificProject === 'paradise' || (!specificProject && /paradise|乐园|樂園/i.test(inContext));
   const answer = (reply, links, followUps) => ({ reply, links, followUps });
 
+  if (/你是[谁誰]|你叫[什甚]么|你的名字|what(?:'s| is) your name|who are you/i.test(last)) {
+    return answer(zh ? `我是 ${assistantName}，Clare 的作品集助手。想看哪个项目，可以直接问我。`
+      : `I’m ${assistantName}, Clare’s portfolio assistant. Ask me about any project.`, [], ['interaction', 'play']);
+  }
   if (/联系|邮箱|微信|领英|电话|合作|contact|e-?mail|wechat|linkedin|phone|collaborat/i.test(last)) {
     return answer(zh ? '去联系页就能找到 Clare 公开的联系方式。' : 'Clare’s public contact details are on the Contact page.', ['contact'], ['interaction']);
   }

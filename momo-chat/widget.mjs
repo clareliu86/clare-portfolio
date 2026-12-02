@@ -1,20 +1,20 @@
-import { catalog, knownIds, questions, quickAnswer } from './catalog.mjs';
+import { assistantName, catalog, knownIds, questions, quickAnswer } from './catalog.mjs';
 
 const config = document.querySelector('script[data-momo-chat]');
 const endpoint = config?.dataset.momoChat;
 const root = new URL('../', import.meta.url);
 const localized = {
   zh: {
-    launcher: '问问 Momo', subtitle: 'Clare 的作品集助手', close: '关闭对话',
+    launcher: `打开 ${assistantName} 对话`, subtitle: '作品集助手', close: '收起对话',
     intro: '想看作品、试玩游戏，还是找 Clare 的联系方式？',
     placeholder: '问我一个关于作品的问题…', send: '发送',
-    waiting: 'Momo 正在想…', quick: '正在使用站内快捷问答', chat: '对话', you: '你'
+    waiting: `${assistantName} 正在想…`, quick: '正在使用站内快捷问答', chat: '对话', you: '你'
   },
   en: {
-    launcher: 'Ask Momo', subtitle: 'Clare’s portfolio assistant', close: 'Close chat',
+    launcher: `Open ${assistantName} chat`, subtitle: 'Portfolio assistant', close: 'Close chat',
     intro: 'Want to find a project, try a game, or get in touch with Clare?',
     placeholder: 'Ask me about the work…', send: 'Send',
-    waiting: 'Momo is thinking…', quick: 'Quick answers are active', chat: 'Conversation', you: 'You'
+    waiting: `${assistantName} is thinking…`, quick: 'Quick answers are active', chat: 'Conversation', you: 'You'
   }
 };
 
@@ -22,12 +22,12 @@ const widget = document.createElement('aside');
 widget.className = 'momo-chat';
 widget.innerHTML = `
   <button type="button" class="momo-launcher" aria-haspopup="dialog" aria-expanded="false" aria-controls="momo-dialog">
-    <span class="momo-avatar" aria-hidden="true"></span><span class="momo-launcher-label"></span>
+    <span class="momo-launcher-label">${assistantName}</span>
   </button>
   <dialog class="momo-dialog" id="momo-dialog" aria-labelledby="momo-title">
     <header class="momo-header">
       <span class="momo-avatar" aria-hidden="true"></span>
-      <div><h2 id="momo-title">Momo</h2><p class="momo-subtitle"></p></div>
+      <div><h2 id="momo-title">${assistantName}</h2><p class="momo-subtitle"></p></div>
       <button type="button" class="momo-close"><span aria-hidden="true">×</span></button>
     </header>
     <div class="momo-scroll">
@@ -79,9 +79,15 @@ function renderSuggestions() {
   }));
 }
 
+function updateLauncher() {
+  const copy = localized[pageLanguage()];
+  launcher.setAttribute('aria-label', dialog.open ? copy.close : copy.launcher);
+  launcher.setAttribute('aria-expanded', String(dialog.open));
+}
+
 function updateLabels() {
   const copy = localized[pageLanguage()];
-  widget.querySelector('.momo-launcher-label').textContent = copy.launcher;
+  updateLauncher();
   widget.querySelector('.momo-subtitle').textContent = copy.subtitle;
   widget.querySelector('.momo-welcome').textContent = copy.intro;
   close.setAttribute('aria-label', copy.close);
@@ -99,7 +105,7 @@ function addMessage(role, content, links = [], lang = pageLanguage()) {
   box.lang = lang === 'zh' ? 'zh-CN' : 'en';
   const label = document.createElement('span');
   label.className = 'momo-reader';
-  label.textContent = (role === 'user' ? localized[lang].you : 'Momo') + ' ';
+  label.textContent = (role === 'user' ? localized[lang].you : assistantName) + ' ';
   const body = document.createElement('p');
   body.textContent = content;
   box.append(label, body);
@@ -180,21 +186,31 @@ form.addEventListener('submit', event => {
   event.preventDefault();
   submit(input.value);
 });
+function closeChat(restoreFocus = true) {
+  dialog.close();
+  updateLauncher();
+  if (restoreFocus) launcher.focus({ preventScroll: true });
+}
+
 launcher.addEventListener('click', () => {
-  dialog.showModal();
-  close.focus();
-  launcher.setAttribute('aria-expanded', 'true');
+  if (dialog.open) {
+    closeChat();
+    return;
+  }
+  dialog.show();
+  close.focus({ preventScroll: true });
+  updateLauncher();
 });
-close.addEventListener('click', () => dialog.close());
-dialog.addEventListener('close', () => {
-  launcher.setAttribute('aria-expanded', 'false');
-  launcher.focus({ preventScroll: true });
+close.addEventListener('click', () => closeChat());
+dialog.addEventListener('close', updateLauncher);
+document.addEventListener('keydown', event => {
+  if (dialog.open && event.key === 'Escape' && widget.contains(document.activeElement)) {
+    event.preventDefault();
+    closeChat();
+  }
 });
-dialog.addEventListener('click', event => {
-  if (event.target !== dialog) return;
-  const bounds = dialog.getBoundingClientRect();
-  if (event.clientX < bounds.left || event.clientX > bounds.right ||
-      event.clientY < bounds.top || event.clientY > bounds.bottom) dialog.close();
+document.addEventListener('click', event => {
+  if (dialog.open && !event.composedPath().includes(widget)) closeChat(false);
 });
 new MutationObserver(updateLabels).observe(document.documentElement, { attributeFilter: ['lang'] });
 updateLabels();
