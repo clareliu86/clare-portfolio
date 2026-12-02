@@ -1663,11 +1663,11 @@ function createMomoEarthRenderer(canvas, sprite, coastlines, flagImages) {
   }
 
   const stepDuration = 150;
-  const rotationDuration = 21600;
+  const tripDuration = 21600;
   const route = [
-    { longitude: 116.4, latitude: 39.9, flag: 'cn' },
-    { longitude: -123.12, latitude: 49.28, flag: 'ca' },
-    { longitude: 114.17, latitude: 22.32, flag: 'hk' },
+    { arrival: 0, longitude: 116.4, latitude: 39.9, flag: 'cn' },
+    { arrival: 6600, longitude: -123.12, latitude: 49.28, flag: 'ca' },
+    { arrival: 17400, longitude: 114.17, latitude: 22.32, flag: 'hk' },
   ];
   const spriteWidth = 192;
   const spriteHeight = 208;
@@ -1677,7 +1677,26 @@ function createMomoEarthRenderer(canvas, sprite, coastlines, flagImages) {
   const runnerGround = globeCenter - globeRadius + .005;
   let previousShift = -1;
 
-  function drawFlags(viewLongitude) {
+  function tripAt(time) {
+    const elapsed = time % tripDuration;
+    const index = route.findIndex((_, index) => elapsed < (route[index + 1]?.arrival ?? tripDuration));
+    const origin = route[index];
+    const destination = route[(index + 1) % route.length];
+    const arrival = route[index + 1]?.arrival ?? tripDuration;
+    const progress = (elapsed - origin.arrival) / (arrival - origin.arrival);
+    // Positive longitude travel keeps the globe moving left, even as it slows near a stop.
+    const easing = progress - .70 * Math.sin(2 * Math.PI * progress) / (2 * Math.PI);
+    const distance = (destination.longitude - origin.longitude + 360) % 360;
+    return {
+      longitude: (origin.longitude + distance * easing + 540) % 360 - 180,
+      origin,
+      destination,
+      leaving: Math.min(1, Math.max(0, (.34 - progress) / .19)),
+      approaching: Math.min(1, Math.max(0, (progress - .64) / .21)),
+    };
+  }
+
+  function drawFlags(trip) {
     context.save();
     context.beginPath();
     context.arc(.5, globeCenter, globeRadius, 0, 2 * Math.PI);
@@ -1688,7 +1707,7 @@ function createMomoEarthRenderer(canvas, sprite, coastlines, flagImages) {
       const flag = flagImages[stop.flag];
       if (!flag.complete || !flag.naturalWidth) continue;
       const latitude = stop.latitude * Math.PI / 180;
-      const azimuth = (stop.longitude - viewLongitude + 540) % 360 - 180;
+      const azimuth = (stop.longitude - trip.longitude + 540) % 360 - 180;
       const longitude = azimuth * Math.PI / 180;
       const forward = Math.cos(latitude) * Math.cos(longitude);
       if (Math.sin(latitude) * sinTilt + forward * cosTilt <= 0) continue;
@@ -1697,9 +1716,10 @@ function createMomoEarthRenderer(canvas, sprite, coastlines, flagImages) {
       const y = globeCenter - globeRadius * (Math.sin(latitude) * cosTilt - forward * sinTilt);
       if (x < 0 || x > 1 || y > 1) continue;
 
-      const emphasis = Math.max(0, 1 - Math.abs(azimuth) / 20);
-      const width = Math.max(8, canvas.width * (.058 + .024 * emphasis));
+      const emphasis = stop === trip.origin ? trip.leaving : stop === trip.destination ? trip.approaching : 0;
+      const width = Math.max(8, canvas.width * (.058 + .042 * emphasis));
       const height = width * flag.naturalHeight / flag.naturalWidth;
+      context.globalAlpha = .64 + .36 * emphasis;
       context.drawImage(flag, x * canvas.width - width / 2, (y + .035) * canvas.height - height / 2, width, height);
     }
     context.restore();
@@ -1707,10 +1727,8 @@ function createMomoEarthRenderer(canvas, sprite, coastlines, flagImages) {
 
   return function render(time, still = false) {
     const motionTime = still ? 0 : time;
-    // Increasing the center longitude moves the visible surface from right to left.
-    const rotation = (motionTime % rotationDuration) * 360 / rotationDuration;
-    const longitude = (route[0].longitude + rotation + 180) % 360 - 180;
-    const offset = Math.round(longitude * textureWidth / 360);
+    const trip = tripAt(motionTime);
+    const offset = Math.round(trip.longitude * textureWidth / 360);
     const shift = (offset + textureWidth) % textureWidth;
     if (shift !== previousShift) {
       for (let index = 0; index < textureRows.length; index++) {
@@ -1739,7 +1757,7 @@ function createMomoEarthRenderer(canvas, sprite, coastlines, flagImages) {
     context.lineWidth = .002;
     context.strokeStyle = 'rgb(79 109 114 / 37%)';
     context.stroke();
-    drawFlags(longitude);
+    drawFlags(trip);
 
     if (sprite.complete && sprite.naturalWidth) {
       const characterFrame = Math.floor(motionTime / stepDuration) % 8;
