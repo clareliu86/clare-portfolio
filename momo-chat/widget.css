@@ -1,9 +1,10 @@
 .momo-chat {
-  --momo-ink: #23343e;
-  --momo-muted: #4c606e;
-  --momo-accent: #284a66;
-  --momo-soft: #eaf3f6;
-  --momo-rule: rgb(59 83 97 / 24%);
+  --momo-ink: #f5f6ef;
+  --momo-muted: #e2e5da;
+  --momo-accent: #e3efa6;
+  --momo-rule: rgb(245 247 234 / 21%);
+  --momo-hover: rgb(247 251 230 / 10%);
+  --momo-strip: rgb(16 25 19 / 42%);
   --momo-launcher-size: 54px;
   --momo-right: max(16px, env(safe-area-inset-right));
   --momo-bottom: max(16px, env(safe-area-inset-bottom));
@@ -25,7 +26,7 @@
   width: 38px;
   height: 38px;
   border-radius: 50%;
-  background: radial-gradient(circle at 46% 32%, #f6fafb 0 14%, #dfedf4 75%);
+  background: rgb(245 247 234 / 18%);
 }
 .momo-avatar::before {
   content: '';
@@ -33,6 +34,16 @@
   width: 100%;
   height: 100%;
   background: url('./momo-sheet.webp') calc(800% / 11) 0 / 1200% 100% no-repeat;
+}
+.momo-launcher,
+.momo-dialog {
+  color-scheme: dark;
+  color: var(--momo-ink);
+  background: linear-gradient(175deg, rgb(23 27 23 / 45%), rgb(14 27 20 / 61%));
+  border: 1px solid rgb(246 250 239 / 29%);
+  -webkit-backdrop-filter: blur(21px);
+  backdrop-filter: blur(21px);
+  box-shadow: 0 2px 16px rgb(14 21 16 / 12%);
 }
 .momo-launcher {
   position: fixed;
@@ -44,13 +55,14 @@
   width: var(--momo-launcher-size);
   height: var(--momo-launcher-size);
   padding: 0;
-  border: 1px solid rgb(255 255 255 / 76%);
   border-radius: 50% 50% 15% 50%;
-  background: #f6fafb;
-  box-shadow: inset 0 1px 1px rgb(255 255 255 / 76%), 0 4px 16px rgb(23 42 53 / 19%);
 }
-.momo-launcher:hover, .momo-launcher[aria-expanded="true"] { border-color: #fff; }
-.momo-launcher-label { font-size: 1rem; font-weight: 750; }
+.momo-launcher:hover, .momo-launcher[aria-expanded="true"] { border-color: rgb(246 250 239 / 58%); }
+.momo-launcher-label {
+  font-size: 1rem;
+  font-weight: 750;
+  text-shadow: 0 1px 4px rgb(14 21 16 / 82%);
+}
 .momo-dialog {
   position: fixed;
   inset: auto var(--momo-right) var(--momo-dialog-bottom) auto;
@@ -62,47 +74,23 @@
   max-height: none;
   padding: 0;
   margin: 0;
-  border: 1px solid rgb(255 255 255 / 65%);
-  border-radius: 22px 22px 9px 22px;
-  background: #f3f8fa;
-  color: var(--momo-ink);
-  box-shadow: inset 0 1px 1px rgb(255 255 255 / 76%), 0 15px 48px rgb(18 35 46 / 24%);
+  border-radius: 11px;
   overflow: hidden;
 }
 .momo-dialog[open] {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
 }
-@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .momo-launcher,
-  .momo-dialog {
-    -webkit-backdrop-filter: blur(19px) saturate(150%);
-    backdrop-filter: blur(19px) saturate(150%);
-  }
-  .momo-launcher {
-    background: linear-gradient(145deg, rgb(252 255 255 / 75%), rgb(234 247 253 / 48%));
-  }
-  .momo-launcher:hover,
-  .momo-launcher[aria-expanded="true"] {
-    background: linear-gradient(145deg, rgb(252 255 255 / 83%), rgb(234 247 253 / 52%));
-  }
-  .momo-dialog {
-    background: linear-gradient(150deg,
-      rgb(253 255 255 / 58%) 0%,
-      rgb(234 248 253 / 33%) 48%,
-      rgb(244 252 255 / 43%) 100%);
-  }
-}
 .momo-header {
   display: flex;
   gap: 11px;
   align-items: center;
   padding: 10px 14px;
-  background: linear-gradient(180deg, rgb(255 255 255 / 46%), rgb(255 255 255 / 22%));
-  border-bottom: 1px solid rgb(255 255 255 / 38%);
+  background: var(--momo-strip);
+  border-bottom: 1px solid var(--momo-rule);
 }
 .momo-header h2 { font-size: 1.125rem; line-height: 1.2; font-weight: 700; }
-.momo-header .momo-subtitle { margin-top: 3px; color: #354754; font-size: .81rem; }
+.momo-header .momo-subtitle { margin-top: 3px; color: var(--momo-muted); font-size: .81rem; }
 .momo-close {
   display: grid;
   place-items: center;
@@ -114,8 +102,18 @@
   background: transparent;
 }
 .momo-close span { font-size: 1.55rem; line-height: 1; }
-.momo-close:hover, .momo-suggestions button:hover, .momo-actions a:hover { background: var(--momo-soft); }
-.momo-scroll { overflow-y: auto; overscroll-behavior: contain; padding: 16px; }
+.momo-close:hover,
+.momo-suggestions button:hover,
+.momo-actions a:hover {
+  background: var(--momo-hover);
+  color: var(--momo-accent);
+}
+.momo-scroll {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: rgb(240 248 232 / 31%) transparent;
+  padding: 16px;
+}
 .momo-chat .momo-welcome,
 .momo-message {
   width: fit-content;
@@ -123,7 +121,7 @@
   padding: 10px 12px;
   border: 1px solid var(--momo-rule);
   border-radius: 4px 15px 15px 15px;
-  background: rgb(255 255 255 / 84%);
+  background: rgb(16 25 19 / 52%);
   overflow-wrap: anywhere;
 }
 .momo-log { display: grid; gap: 10px; margin-top: 10px; }
@@ -131,7 +129,7 @@
   justify-self: end;
   border-color: transparent;
   border-radius: 15px 4px 15px 15px;
-  background: rgb(226 241 247 / 84%);
+  background: rgb(45 66 49 / 77%);
 }
 .momo-message p { white-space: pre-wrap; }
 .momo-actions, .momo-suggestions { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -142,17 +140,17 @@
   min-height: 34px;
   padding: 4px 9px;
   border: 1px solid var(--momo-rule);
-  border-radius: 9px;
-  background: rgb(255 255 255 / 66%);
-  color: var(--momo-accent);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--momo-ink);
   text-decoration: none;
   font-size: .8rem;
 }
 .momo-actions a::after { content: '↗'; margin-left: 5px; }
 .momo-controls {
   padding: 9px 14px 8px;
-  border-top: 1px solid rgb(255 255 255 / 38%);
-  background: linear-gradient(180deg, rgb(255 255 255 / 35%), rgb(255 255 255 / 59%));
+  border-top: 1px solid var(--momo-rule);
+  background: var(--momo-strip);
 }
 .momo-suggestions:not(:empty) { margin-bottom: 8px; }
 .momo-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 7px; }
@@ -164,11 +162,18 @@
   font-size: 1rem;
   color: var(--momo-ink);
   border: 1px solid var(--momo-rule);
-  border-radius: 10px;
-  background: rgb(248 252 254 / 76%);
+  border-radius: 6px;
+  background: rgb(14 27 20 / 25%);
 }
-.momo-form input::placeholder { color: var(--momo-muted); font-size: .87rem; }
-.momo-form .momo-send { border: 0; border-radius: 10px; background: var(--momo-accent); color: #fff; padding: 0 13px; }
+.momo-form input::placeholder { color: var(--momo-muted); font-size: .87rem; opacity: 1; }
+.momo-form .momo-send {
+  border: 1px solid var(--momo-rule);
+  border-radius: 6px;
+  background: var(--momo-hover);
+  color: var(--momo-ink);
+  padding: 0 13px;
+}
+.momo-form .momo-send:hover { color: var(--momo-accent); }
 .momo-chat button:disabled { opacity: .55; cursor: default; }
 .momo-chat .momo-status { margin-top: 4px; min-height: 1.2em; font-size: .73rem; color: var(--momo-muted); }
 .momo-reader {
