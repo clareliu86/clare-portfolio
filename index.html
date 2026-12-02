@@ -168,65 +168,6 @@
     .cv-download { flex: none; margin-inline-start: auto; }
     .archive-label + .records { border-top: 1px solid var(--rule); }
 
-    .music {
-      position: fixed;
-      right: var(--edge);
-      bottom: var(--edge);
-      display: grid;
-      padding: 3px;
-      border: 1px solid var(--rule);
-      border-radius: 9px;
-      background: rgb(14 19 16 / 84%);
-      -webkit-backdrop-filter: blur(15px);
-      backdrop-filter: blur(15px);
-    }
-    .music a {
-      display: grid;
-      place-items: center;
-      width: 34px;
-      height: 34px;
-      border-radius: 5px;
-    }
-    .music a:hover { color: var(--accent); background: rgb(255 255 255 / 12%); }
-    .icon-youtube {
-      width: 16px;
-      height: 11px;
-      border-radius: 3px;
-      background: currentColor;
-      display: grid;
-      place-items: center;
-    }
-    .icon-youtube::after {
-      content: '';
-      border: 3px solid transparent;
-      border-left: 5px solid #18211a;
-      border-right: 0;
-      margin-left: 1px;
-    }
-    .icon-music { font: 700 21px/1 Arial, sans-serif; transform: translateY(-1px); }
-    .icon-spotify {
-      display: grid;
-      align-content: center;
-      justify-content: center;
-      gap: 1px;
-      width: 16px;
-      height: 16px;
-      border-radius: 50%;
-      background: currentColor;
-    }
-    .icon-spotify i {
-      width: 9px;
-      height: 2px;
-      border-top: 1px solid #18211a;
-      border-radius: 55%;
-      transform: rotate(10deg);
-    }
-    .icon-spotify i:nth-child(2) { width: 8px; }
-    .icon-spotify i:nth-child(3) { width: 6px; }
-    .icon-soundcloud { display: flex; gap: 1px; align-items: end; height: 11px; }
-    .icon-soundcloud i { width: 1px; height: var(--bar); background: currentColor; }
-    .icon-soundcloud i:last-child { width: 8px; border-radius: 55% 65% 45% 0; }
-
     dialog {
       --rule: rgb(23 32 25 / 25%);
       color-scheme: light;
@@ -374,7 +315,7 @@
     }
 
     @media (max-width: 700px) {
-      .stage { padding-top: 34svh; padding-bottom: calc(57px + var(--edge)); }
+      .stage { padding-top: 34svh; }
       .wallpaper { object-position: 44% center; }
       .archive {
         width: min(100%, 33rem);
@@ -387,8 +328,6 @@
       .archive-label.work-start { scroll-margin-top: calc(63px + var(--edge)); }
       .cv-actions .control, .record { min-height: 44px; }
       .record:focus-visible { outline-offset: -2px; }
-      .music { position: absolute; grid-auto-flow: column; }
-      .music a { width: 39px; height: 39px; }
     }
 
     @media (max-width: 470px) {
@@ -507,13 +446,6 @@
         </li>
       </ul>
     </section>
-
-    <nav class="music" aria-label="Music platforms" data-zh-label="音乐平台">
-      <a href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer" aria-label="YouTube" title="YouTube"><span class="icon-youtube" aria-hidden="true"></span></a>
-      <a href="https://music.apple.com/" target="_blank" rel="noopener noreferrer" aria-label="Apple Music" title="Apple Music"><span class="icon-music" aria-hidden="true">♫</span></a>
-      <a href="https://open.spotify.com/" target="_blank" rel="noopener noreferrer" aria-label="Spotify" title="Spotify"><span class="icon-spotify" aria-hidden="true"><i></i><i></i><i></i></span></a>
-      <a href="https://soundcloud.com/" target="_blank" rel="noopener noreferrer" aria-label="SoundCloud" title="SoundCloud"><span class="icon-soundcloud" aria-hidden="true"><i style="--bar: 3px"></i><i style="--bar: 5px"></i><i style="--bar: 6px"></i><i style="--bar: 7px"></i><i style="--bar: 8px"></i></span></a>
-    </nav>
   </main>
 
   <dialog class="shop" id="shop" aria-labelledby="shop-title">
