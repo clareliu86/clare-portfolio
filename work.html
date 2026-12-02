@@ -2,6 +2,56 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <style>
+    :is(img, picture, svg, canvas, [role="img"], [data-portfolio-image]) {
+      -webkit-touch-callout: none;
+      -webkit-user-drag: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+  </style>
+  <script>
+    (() => {
+      const images = 'img, picture, svg, canvas, [role="img"], [data-portfolio-image]';
+
+      function isImage(target) {
+        return target instanceof Element && target.closest(images) !== null;
+      }
+
+      function selectionIncludesImage(selection) {
+        if (!selection || selection.isCollapsed) return false;
+        for (let i = 0; i < selection.rangeCount; i++) {
+          const range = selection.getRangeAt(i);
+          const ancestor = range.commonAncestorContainer;
+          const element = ancestor instanceof Element ? ancestor : ancestor.parentElement;
+          if (isImage(element)) return true;
+          if (element && Array.from(element.querySelectorAll(images)).some((image) => range.intersectsNode(image))) {
+            return true;
+          }
+        }
+        return false;
+      }
+
+      document.addEventListener('contextmenu', (event) => {
+        if (isImage(event.target) || event.target.matches?.('[data-portfolio-background]')) {
+          event.preventDefault();
+        }
+      }, true);
+
+      document.addEventListener('dragstart', (event) => {
+        if (isImage(event.target) || selectionIncludesImage(window.getSelection())) event.preventDefault();
+      }, true);
+
+      document.addEventListener('copy', (event) => {
+        if (event.target.closest?.('input, textarea, [contenteditable]')) return;
+        const selection = window.getSelection();
+        if (!isImage(event.target) && !selectionIncludesImage(selection)) return;
+        event.preventDefault();
+        const text = selection?.toString();
+        if (text) event.clipboardData?.setData('text/plain', text);
+      }, true);
+    })();
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <script>
     const configureSiteLanguage = (() => {

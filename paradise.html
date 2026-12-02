@@ -2,6 +2,56 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <style>
+    :is(img, picture, svg, canvas, [role="img"], [data-portfolio-image]) {
+      -webkit-touch-callout: none;
+      -webkit-user-drag: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+  </style>
+  <script>
+    (() => {
+      const images = 'img, picture, svg, canvas, [role="img"], [data-portfolio-image]';
+
+      function isImage(target) {
+        return target instanceof Element && target.closest(images) !== null;
+      }
+
+      function selectionIncludesImage(selection) {
+        if (!selection || selection.isCollapsed) return false;
+        for (let i = 0; i < selection.rangeCount; i++) {
+          const range = selection.getRangeAt(i);
+          const ancestor = range.commonAncestorContainer;
+          const element = ancestor instanceof Element ? ancestor : ancestor.parentElement;
+          if (isImage(element)) return true;
+          if (element && Array.from(element.querySelectorAll(images)).some((image) => range.intersectsNode(image))) {
+            return true;
+          }
+        }
+        return false;
+      }
+
+      document.addEventListener('contextmenu', (event) => {
+        if (isImage(event.target) || event.target.matches?.('[data-portfolio-background]')) {
+          event.preventDefault();
+        }
+      }, true);
+
+      document.addEventListener('dragstart', (event) => {
+        if (isImage(event.target) || selectionIncludesImage(window.getSelection())) event.preventDefault();
+      }, true);
+
+      document.addEventListener('copy', (event) => {
+        if (event.target.closest?.('input, textarea, [contenteditable]')) return;
+        const selection = window.getSelection();
+        if (!isImage(event.target) && !selectionIncludesImage(selection)) return;
+        event.preventDefault();
+        const text = selection?.toString();
+        if (text) event.clipboardData?.setData('text/plain', text);
+      }, true);
+    })();
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>PARADISE — 港式恐怖逃生游戏</title>
   <meta name="description" content="A Hong Kong urban-horror escape game set in an abandoned hospital.">
@@ -249,7 +299,7 @@
     const button = (label,target,extra="") => `<button class="choice ${extra}" type="button" data-go="${target}" data-web-action="go:${target}">${label}</button>`;
     const actionButton = (label,action,extra="") => `<button class="choice ${extra}" type="button" data-action="${action}" data-web-action="${action}">${label}</button>`;
     const corridorButton = () => `<button class="corridor-return" type="button" aria-label="Back to corridor" data-action="corridor" data-web-action="corridor">BACK TO CORRIDOR &gt;&gt;&gt;</button>`;
-    const frame = (image,inner,cls="") => `<div class="scene-frame ${cls}">${image?`<img class="scene-image" src="${gameAssets[image]}" alt="">`:""}<div class="veil"></div>${inner}</div>`;
+    const frame = (image,inner,cls="") => `<div class="scene-frame ${cls}" data-portfolio-background>${image?`<img class="scene-image" src="${gameAssets[image]}" alt="">`:""}<div class="veil"></div>${inner}</div>`;
     const caption = (eyebrow,title,body,controls,cls="") => `<section class="caption ${cls}"><p class="eyebrow">${eyebrow}</p><h1>${title}</h1>${body}<div class="menu">${controls}</div></section>`;
     const hotspot = (label,target,style,webAction=`go:${target}`,extra="") => `<button class="spot ${extra}" type="button" aria-label="${label}" style="${style}" data-go="${target}" data-web-action="${webAction}"></button>`;
     const corridorNpcs = () => `<div class="corridor-npcs" aria-hidden="true"><img class="corridor-npc npc-distant" src="${gameAssets["corridor-attendant.png"]}" alt="" decoding="async"><img class="corridor-npc npc-near" src="${gameAssets["corridor-attendant.png"]}" alt="" decoding="async"></div>`;
