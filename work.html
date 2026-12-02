@@ -159,7 +159,6 @@
       position: relative;
       width: min(42%, 24rem);
       aspect-ratio: 1;
-      border: 1px solid #999;
       background: #e7e7e7;
     }
     .frame canvas {
@@ -1702,6 +1701,7 @@ function createMomoEarthRenderer(canvas, sprite, coastlines, flagImages) {
     context.arc(.5, globeCenter, globeRadius, 0, 2 * Math.PI);
     context.clip();
     context.setTransform(1, 0, 0, 1, 0, 0);
+    const width = Math.max(8, canvas.width * .058);
 
     for (const stop of route) {
       const flag = flagImages[stop.flag];
@@ -1717,7 +1717,6 @@ function createMomoEarthRenderer(canvas, sprite, coastlines, flagImages) {
       if (x < 0 || x > 1 || y > 1) continue;
 
       const emphasis = stop === trip.origin ? trip.leaving : stop === trip.destination ? trip.approaching : 0;
-      const width = Math.max(8, canvas.width * (.058 + .042 * emphasis));
       const height = width * flag.naturalHeight / flag.naturalWidth;
       context.globalAlpha = .64 + .36 * emphasis;
       context.drawImage(flag, x * canvas.width - width / 2, (y + .035) * canvas.height - height / 2, width, height);
