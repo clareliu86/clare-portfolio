@@ -27,7 +27,7 @@ widget.innerHTML = `
   <dialog class="momo-dialog" id="momo-dialog" aria-labelledby="momo-title">
     <header class="momo-header">
       <span class="momo-avatar" aria-hidden="true"></span>
-      <h2 id="momo-title" class="momo-dots" aria-label="${assistantName}">•••</h2>
+      <h2 id="momo-title">${assistantName}</h2>
       <button type="button" class="momo-close"><span aria-hidden="true">×</span></button>
     </header>
     <div class="momo-scroll">
