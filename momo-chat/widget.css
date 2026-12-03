@@ -58,7 +58,7 @@
   border-radius: 50% 50% 15% 50%;
 }
 .momo-launcher:hover, .momo-launcher[aria-expanded="true"] { border-color: rgb(246 250 239 / 58%); }
-.momo-launcher-dots {
+.momo-dots {
   font-size: 1.125rem;
   font-weight: 750;
   line-height: 1;
