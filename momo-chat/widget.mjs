@@ -4,6 +4,7 @@ import { mountSupport } from './support-widget.mjs';
 const config = document.querySelector('script[data-momo-chat]');
 const endpoint = config?.dataset.momoChat;
 const root = new URL('../', import.meta.url);
+const recordingSession = endpoint && globalThis.crypto?.randomUUID?.();
 const localized = {
   zh: {
     launcher: `打开 ${assistantName} 对话`, close: '收起对话',
@@ -143,10 +144,13 @@ function addMessage(role, content, links = [], lang = pageLanguage()) {
 async function requestReply(messages, lang) {
   if (endpoint && Date.now() >= skipModelUntil) {
     try {
+      const recording = recordingSession
+        ? { sessionId: recordingSession, turnId: crypto.randomUUID() }
+        : undefined;
       const result = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messages, lang }),
+        body: JSON.stringify({ messages, lang, recording }),
         signal: AbortSignal.timeout(12_000)
       });
       if (result.ok) {
