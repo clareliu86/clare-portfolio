@@ -11,14 +11,14 @@ const localized = {
     launcher: `打开 ${assistantName} 对话`, close: '收起对话',
     intro: '想看作品、试玩游戏，还是找 Clare 的联系方式？',
     placeholder: '问我一个关于作品的问题…', send: '发送',
-    waiting: `${assistantName} 正在想…`, quick: '正在使用站内快捷问答', chat: '对话', you: '你',
+    waiting: `${assistantName} 正在想…`, quick: '正在使用站内快捷问答', offline: '正在使用浏览器里的快捷问答', chat: '对话', you: '你',
     recording: `保存对话约 30 天，用于人工改进 ${assistantName}。请勿输入个人信息。`
   },
   en: {
     launcher: `Open ${assistantName} chat`, close: 'Close chat',
     intro: 'Want to find a project, try a game, or get in touch with Clare?',
     placeholder: 'Ask me about the work…', send: 'Send',
-    waiting: `${assistantName} is thinking…`, quick: 'Quick answers are active', chat: 'Conversation', you: 'You',
+    waiting: `${assistantName} is thinking…`, quick: 'Quick answers are active', offline: 'Quick answers are running in your browser', chat: 'Conversation', you: 'You',
     recording: `Save this chat for about 30 days so the site owner can improve ${assistantName}. Avoid sharing personal information.`
   }
 };
@@ -121,7 +121,7 @@ function updateLabels() {
   input.placeholder = copy.placeholder;
   send.textContent = copy.send;
   recordingLabel.querySelector('span').textContent = copy.recording;
-  status.textContent = pending ? copy.waiting : mode === 'quick' ? copy.quick : '';
+  status.textContent = pending ? copy.waiting : copy[mode] || '';
   renderSuggestions();
 }
 
@@ -187,7 +187,7 @@ async function requestReply(messages, lang) {
     }
     skipModelUntil = Date.now() + 30_000;
   }
-  return { ...quickAnswer(messages, lang), mode: 'quick' };
+  return { ...quickAnswer(messages, lang), mode: 'offline' };
 }
 
 async function submit(question) {
@@ -202,7 +202,7 @@ async function submit(question) {
   updateLabels();
 
   const result = await requestReply(history.slice(-7), lang);
-  mode = result.mode === 'ai' ? 'ai' : 'quick';
+  mode = ['ai', 'offline'].includes(result.mode) ? result.mode : 'quick';
   history.push({ role: 'assistant', content: result.reply });
   if (history.length > 8) history.splice(0, history.length - 8);
   addMessage('assistant', result.reply, result.links, lang);
