@@ -67,6 +67,42 @@ export const questions = {
   contact: { zh: '怎么联系 Clare？', en: 'How can I contact Clare?' }
 };
 
+// Match the public values shown in each language on the portfolio's Contact page.
+const publicContacts = {
+  zh: {
+    phone: ['电话', '+86 17511614773 / +852 51805469'],
+    email: ['邮箱', 'clareliu0806@163.com'],
+    wechat: ['微信', 'Clareliu086_']
+  },
+  en: {
+    phone: ['Phone', '+852 51805469 / +1 4379837866'],
+    email: ['Email', 'clareliu086@gmail.com'],
+    wechat: ['WeChat', 'Clareliu086_']
+  }
+};
+
+const contactMatchers = {
+  phone: /电话|電話|手机(?:号码?)|手機(?:號碼?)|\b(?:phone number|telephone|mobile number|cell number|(?:her|your|clare['’]s) phone|call (?:her|you|clare))\b|^(?:phone|mobile|tel)[\s?!.,]*$/i,
+  email: /邮箱|郵箱|电邮|電郵|邮件地址|郵件地址|\be-?mail(?: address)?\b/i,
+  wechat: /微信|\bwe\s?chat\b/i
+};
+const generalContact = /联系(?:方式|资料|信息|[你她]|\s*clare)|(?:聯絡|聯繫|联络)(?:方式|資料|資訊|[你她]|\s*clare)|(?:怎么|如何|哪里|怎麼|哪裡)(?:能|可以)?(?:联系|聯絡|聯繫|联络)|(?:想|希望|能否|可以)(?:和|跟|与)?\s*(?:clare|她|你)?\s*合作|\b(?:contact (?:details|info(?:rmation)?|you|her|clare)|(?:your|her|clare['’]s) contact|(?:get|be) in touch|reach (?:you|her|clare)|collaborate with (?:you|her|clare))\b|^contact[\s?!.,]*$/i;
+
+export function publicContactReply(requestedFields, lang) {
+  const contacts = publicContacts[lang];
+  const fields = knownIds(requestedFields, contacts);
+  if (!fields.length) return null;
+  const label = lang === 'zh' ? 'Clare 的联系方式' : 'Clare’s contact details';
+  const lines = fields.map(field => contacts[field].join(' '));
+  return { reply: [label, ...lines].join('\n'), links: [], followUps: [] };
+}
+
+export function contactAnswer(question, lang) {
+  const fields = Object.keys(contactMatchers).filter(field => contactMatchers[field].test(question));
+  if (!fields.length && generalContact.test(question)) return publicContactReply(Object.keys(contactMatchers), lang);
+  return publicContactReply(fields, lang);
+}
+
 const matchers = [
   ['paradise', /paradise|樂園|乐园|逃脱|escape/i],
   ['virtu', /\bvirtu(?:stage)?\b|演唱会|concert/i],
@@ -85,6 +121,8 @@ export function knownIds(ids, options) {
 
 export function quickAnswer(messages, lang) {
   const last = messages.at(-1).content;
+  const directContact = contactAnswer(last, lang);
+  if (directContact) return directContact;
   const inContext = messages.map(({ content }) => content).reverse().join(' ');
   const zh = lang === 'zh';
   const specificProject = matchers.find(([, pattern]) => pattern.test(last))?.[0];
@@ -95,8 +133,8 @@ export function quickAnswer(messages, lang) {
     return answer(zh ? `我是 ${assistantName}，Clare 的作品集助手。想看哪个项目，可以直接问我。`
       : `I’m ${assistantName}, Clare’s portfolio assistant. Ask me about any project.`, [], ['interaction', 'play']);
   }
-  if (/联系|邮箱|微信|领英|电话|合作|contact|e-?mail|wechat|linkedin|phone|collaborat/i.test(last)) {
-    return answer(zh ? '去联系页就能找到 Clare 公开的联系方式。' : 'Clare’s public contact details are on the Contact page.', ['contact'], ['interaction']);
+  if (/领英|領英|linkedin/i.test(last)) {
+    return answer(zh ? 'Clare 的领英入口在联系页。' : 'Clare’s LinkedIn profile is listed on the Contact page.', ['contact'], ['interaction']);
   }
   if (/分工|负责|贡献|role|responsib|contribut/i.test(last)) {
     return answer(zh ? '这部分的具体分工我这里查不到。你可以先看项目页，或者去联系页找 Clare。' : 'I don’t have verified details about individual responsibilities. You can open the project or ask Clare through the Contact page.', [specificProject || (aboutParadise ? 'paradise' : 'work'), 'contact'], []);
