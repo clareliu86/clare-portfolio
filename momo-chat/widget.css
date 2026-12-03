@@ -93,7 +93,6 @@
   border-bottom: 1px solid var(--momo-rule);
 }
 .momo-header h2 { font-size: 1.125rem; line-height: 1.2; font-weight: 700; }
-.momo-header .momo-subtitle { margin-top: 3px; color: var(--momo-muted); font-size: .81rem; }
 .momo-close {
   display: grid;
   place-items: center;

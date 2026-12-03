@@ -5,13 +5,13 @@ const endpoint = config?.dataset.momoChat;
 const root = new URL('../', import.meta.url);
 const localized = {
   zh: {
-    launcher: `打开 ${assistantName} 对话`, subtitle: '作品集助手', close: '收起对话',
+    launcher: `打开 ${assistantName} 对话`, close: '收起对话',
     intro: '想看作品、试玩游戏，还是找 Clare 的联系方式？',
     placeholder: '问我一个关于作品的问题…', send: '发送',
     waiting: `${assistantName} 正在想…`, quick: '正在使用站内快捷问答', chat: '对话', you: '你'
   },
   en: {
-    launcher: `Open ${assistantName} chat`, subtitle: 'Portfolio assistant', close: 'Close chat',
+    launcher: `Open ${assistantName} chat`, close: 'Close chat',
     intro: 'Want to find a project, try a game, or get in touch with Clare?',
     placeholder: 'Ask me about the work…', send: 'Send',
     waiting: `${assistantName} is thinking…`, quick: 'Quick answers are active', chat: 'Conversation', you: 'You'
@@ -27,10 +27,7 @@ widget.innerHTML = `
   <dialog class="momo-dialog" id="momo-dialog" aria-labelledby="momo-title">
     <header class="momo-header">
       <span class="momo-avatar" aria-hidden="true"></span>
-      <div>
-        <h2 id="momo-title" class="momo-dots" aria-label="${assistantName}">•••</h2>
-        <p class="momo-subtitle"></p>
-      </div>
+      <h2 id="momo-title" class="momo-dots" aria-label="${assistantName}">•••</h2>
       <button type="button" class="momo-close"><span aria-hidden="true">×</span></button>
     </header>
     <div class="momo-scroll">
@@ -91,7 +88,6 @@ function updateLauncher() {
 function updateLabels() {
   const copy = localized[pageLanguage()];
   updateLauncher();
-  widget.querySelector('.momo-subtitle').textContent = copy.subtitle;
   widget.querySelector('.momo-welcome').textContent = copy.intro;
   close.setAttribute('aria-label', copy.close);
   log.setAttribute('aria-label', copy.chat);
