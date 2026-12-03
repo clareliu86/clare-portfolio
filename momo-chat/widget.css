@@ -93,6 +93,61 @@
   border-bottom: 1px solid var(--momo-rule);
 }
 .momo-header h2 { font-size: 1.125rem; line-height: 1.2; font-weight: 700; }
+.momo-header .momo-transfer {
+  margin-left: auto;
+  padding: 5px 9px;
+  background: transparent;
+  border: 1px solid var(--momo-rule);
+  border-radius: 7px;
+  font-size: .79rem;
+}
+.momo-transfer:not([hidden]) + .momo-close { margin-left: 0; }
+.momo-support-active > .momo-scroll,
+.momo-support-active > .momo-controls { display: none; }
+.momo-support {
+  grid-row: 2 / span 2;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow: auto;
+  padding: 12px 14px;
+}
+.momo-support [hidden], .momo-support[hidden] { display: none; }
+.momo-support h3 { margin: 0; font-size: .96rem; }
+.momo-support-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.momo-support-log {
+  display: grid;
+  align-content: start;
+  flex: 1 1 auto;
+  min-height: 54px;
+  gap: 6px;
+  overflow-y: auto;
+}
+.momo-support-log .momo-message { justify-self: start; white-space: pre-wrap; }
+.momo-support-log .momo-user { justify-self: end; }
+.momo-support-form, .momo-support-form label { display: grid; gap: 4px; }
+.momo-support-form label { font-size: .79rem; }
+.momo-support-form input, .momo-support-form textarea {
+  width: 100%;
+  padding: 5px 7px;
+  border: 1px solid var(--momo-rule);
+  border-radius: 7px;
+  background: var(--momo-strip);
+  color: inherit;
+  font: inherit;
+}
+.momo-support-form textarea { resize: vertical; }
+.momo-support button {
+  border: 1px solid var(--momo-rule);
+  border-radius: 7px;
+  background: var(--momo-strip);
+  padding: 4px 10px;
+  font-size: .79rem;
+}
+.momo-support-form button, .momo-support-reset { justify-self: end; align-self: end; }
+.momo-support-state, .momo-support-retention, .momo-support-error { font-size: .75rem; color: var(--momo-muted); }
+.momo-support-error:empty { display: none; }
 .momo-close {
   display: grid;
   place-items: center;
@@ -155,6 +210,16 @@
   background: var(--momo-strip);
 }
 .momo-suggestions:not(:empty) { margin-bottom: 8px; }
+.momo-recording:not([hidden]) {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin-bottom: 8px;
+  color: var(--momo-muted);
+  font-size: .75rem;
+  line-height: 1.35;
+}
+.momo-recording input { flex: none; margin: 1px 0 0; accent-color: var(--momo-accent); }
 .momo-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 7px; }
 .momo-form input {
   width: 100%;

@@ -1,20 +1,25 @@
 import { assistantName, catalog, knownIds, questions, quickAnswer } from './catalog.mjs';
+import { mountSupport } from './support-widget.mjs';
 
 const config = document.querySelector('script[data-momo-chat]');
 const endpoint = config?.dataset.momoChat;
 const root = new URL('../', import.meta.url);
+const recordingSession = endpoint && globalThis.crypto?.randomUUID?.();
+const recordingPreference = 'cc-save-chat';
 const localized = {
   zh: {
     launcher: `打开 ${assistantName} 对话`, close: '收起对话',
     intro: '想看作品、试玩游戏，还是找 Clare 的联系方式？',
     placeholder: '问我一个关于作品的问题…', send: '发送',
-    waiting: `${assistantName} 正在想…`, quick: '正在使用站内快捷问答', chat: '对话', you: '你'
+    waiting: `${assistantName} 正在想…`, quick: '正在使用站内快捷问答', chat: '对话', you: '你',
+    recording: `保存对话约 30 天，用于人工改进 ${assistantName}。请勿输入个人信息。`
   },
   en: {
     launcher: `Open ${assistantName} chat`, close: 'Close chat',
     intro: 'Want to find a project, try a game, or get in touch with Clare?',
     placeholder: 'Ask me about the work…', send: 'Send',
-    waiting: `${assistantName} is thinking…`, quick: 'Quick answers are active', chat: 'Conversation', you: 'You'
+    waiting: `${assistantName} is thinking…`, quick: 'Quick answers are active', chat: 'Conversation', you: 'You',
+    recording: `Save this chat for about 30 days so the site owner can improve ${assistantName}. Avoid sharing personal information.`
   }
 };
 
@@ -36,6 +41,10 @@ widget.innerHTML = `
     </div>
     <div class="momo-controls">
       <div class="momo-suggestions"></div>
+      <label class="momo-recording" hidden>
+        <input type="checkbox" checked>
+        <span></span>
+      </label>
       <form class="momo-form">
         <input type="text" name="message" maxlength="500" autocomplete="off" required>
         <button class="momo-send" type="submit"></button>
@@ -55,6 +64,21 @@ const log = widget.querySelector('.momo-log');
 const scroll = widget.querySelector('.momo-scroll');
 const status = widget.querySelector('.momo-status');
 const suggestions = widget.querySelector('.momo-suggestions');
+const recordingLabel = widget.querySelector('.momo-recording');
+const saveChat = recordingLabel.querySelector('input');
+recordingLabel.hidden = !recordingSession;
+try {
+  saveChat.checked = sessionStorage.getItem(recordingPreference) !== 'off';
+} catch {
+  // The checkbox remains available without browser storage.
+}
+saveChat.addEventListener('change', () => {
+  try {
+    sessionStorage.setItem(recordingPreference, saveChat.checked ? 'on' : 'off');
+  } catch {
+    // The visitor's choice still applies to the current page.
+  }
+});
 const history = [];
 let pending = false;
 let mode = endpoint ? 'ai' : 'quick';
@@ -62,6 +86,7 @@ let skipModelUntil = 0;
 let currentQuestions = ['play', 'interaction', 'contact'];
 
 const pageLanguage = () => document.documentElement.lang.toLowerCase().startsWith('zh') ? 'zh' : 'en';
+const updateSupportLabels = mountSupport(dialog, endpoint, pageLanguage);
 
 function languageFor(question) {
   if (/[\u3400-\u9fff]/u.test(question)) return 'zh';
@@ -87,6 +112,7 @@ function updateLauncher() {
 
 function updateLabels() {
   const copy = localized[pageLanguage()];
+  updateSupportLabels();
   updateLauncher();
   widget.querySelector('.momo-welcome').textContent = copy.intro;
   close.setAttribute('aria-label', copy.close);
@@ -94,6 +120,7 @@ function updateLabels() {
   input.setAttribute('aria-label', copy.placeholder);
   input.placeholder = copy.placeholder;
   send.textContent = copy.send;
+  recordingLabel.querySelector('span').textContent = copy.recording;
   status.textContent = pending ? copy.waiting : mode === 'quick' ? copy.quick : '';
   renderSuggestions();
 }
@@ -143,7 +170,12 @@ async function requestReply(messages, lang) {
       const result = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messages, lang }),
+        body: JSON.stringify({
+          messages, lang,
+          ...(recordingSession && saveChat.checked && {
+            recording: { sessionId: recordingSession, turnId: crypto.randomUUID() }
+          })
+        }),
         signal: AbortSignal.timeout(12_000)
       });
       if (result.ok) {
