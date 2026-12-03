@@ -93,15 +93,6 @@
   border-bottom: 1px solid var(--momo-rule);
 }
 .momo-header h2 { font-size: 1.125rem; line-height: 1.2; font-weight: 700; }
-.momo-header .momo-transfer {
-  margin-left: auto;
-  padding: 5px 9px;
-  background: transparent;
-  border: 1px solid var(--momo-rule);
-  border-radius: 7px;
-  font-size: .79rem;
-}
-.momo-transfer:not([hidden]) + .momo-close { margin-left: 0; }
 .momo-support-active > .momo-scroll,
 .momo-support-active > .momo-controls { display: none; }
 .momo-support {
@@ -161,6 +152,7 @@
 .momo-close span { font-size: 1.55rem; line-height: 1; }
 .momo-close:hover,
 .momo-suggestions button:hover,
+.momo-transfer:hover,
 .momo-actions a:hover {
   background: var(--momo-hover);
   color: var(--momo-accent);
@@ -191,8 +183,9 @@
 }
 .momo-message p { white-space: pre-wrap; }
 .momo-actions, .momo-suggestions { display: flex; flex-wrap: wrap; gap: 6px; }
+.momo-questions { display: contents; }
 .momo-actions { margin-top: 7px; }
-.momo-actions a, .momo-suggestions button {
+.momo-actions a, .momo-suggestions button, .momo-transfer {
   display: inline-flex;
   align-items: center;
   min-height: 34px;
@@ -204,13 +197,14 @@
   text-decoration: none;
   font-size: .8rem;
 }
+.momo-suggestions .momo-transfer { color: var(--momo-accent); }
 .momo-actions a::after { content: '↗'; margin-left: 5px; }
 .momo-controls {
   padding: 9px 14px 8px;
   border-top: 1px solid var(--momo-rule);
   background: var(--momo-strip);
 }
-.momo-suggestions:not(:empty) { margin-top: 8px; }
+.momo-suggestions { margin-top: 8px; }
 .momo-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 7px; }
 .momo-form input {
   width: 100%;

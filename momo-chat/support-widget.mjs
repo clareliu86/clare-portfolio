@@ -3,7 +3,7 @@ const protocol = 'cc-support';
 
 const copy = {
   zh: {
-    transfer: '转人工', back: '返回 CC', enter: '联系 Clare', send: '发送',
+    back: '返回 CC', enter: '联系 Clare', send: '发送',
     body: '你的消息', email: '回复邮箱（选填）', you: '你', reconnecting: '连接中…',
     online: 'Clare 在线。发送第一条消息后等待接入。',
     offline: 'Clare 暂时离线。可以留言并留下邮箱，方便回复。',
@@ -13,7 +13,7 @@ const copy = {
     rate: '消息发送太快，请稍等片刻。'
   },
   en: {
-    transfer: 'Talk to Clare', back: 'Back to CC', enter: 'Contact Clare', send: 'Send',
+    back: 'Back to CC', enter: 'Contact Clare', send: 'Send',
     body: 'Your message', email: 'Reply email (optional)', you: 'You', reconnecting: 'Connecting…',
     online: 'Clare is online. Send a message to request a chat.',
     offline: 'Clare is away. Leave a message and an email address for a reply.',
@@ -46,11 +46,7 @@ function storeSession(session) {
 export function mountSupport(dialog, endpoint, pageLanguage) {
   if (!endpoint || !globalThis.crypto?.randomUUID) return () => {};
   const base = new URL('/support/', endpoint);
-  const transfer = document.createElement('button');
-  transfer.type = 'button';
-  transfer.className = 'momo-transfer';
-  transfer.hidden = true;
-  dialog.querySelector('.momo-close').before(transfer);
+  const transfer = dialog.querySelector('.momo-transfer');
   const panel = document.createElement('section');
   panel.className = 'momo-support';
   panel.innerHTML = `
@@ -76,6 +72,7 @@ export function mountSupport(dialog, endpoint, pageLanguage) {
   const reset = panel.querySelector('.momo-support-reset');
   let session = loadSession();
   let socket, reconnect, attempt, draft;
+  let available = false;
   let online = false;
   let phase = '';
   let messages = [];
@@ -96,7 +93,6 @@ export function mountSupport(dialog, endpoint, pageLanguage) {
 
   function paint() {
     const strings = copy[pageLanguage()];
-    transfer.textContent = strings.transfer;
     panel.querySelector('h3').textContent = strings.enter;
     back.textContent = strings.back;
     reset.textContent = strings.reset;
@@ -222,17 +218,21 @@ export function mountSupport(dialog, endpoint, pageLanguage) {
   async function probe() {
     try {
       const result = await request('status');
-      if (result.ok) {
-        online = (await result.json()).online;
-        transfer.hidden = false;
-        paint();
+      if (!result.ok) {
+        available = false;
+        return;
       }
+      online = (await result.json()).online;
+      available = true;
+      paint();
     } catch {
-      // The default CC chat remains available during a connection failure.
+      available = false;
     }
   }
 
-  transfer.addEventListener('click', () => {
+  transfer.addEventListener('click', event => {
+    if (!available || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
     panel.hidden = false;
     dialog.classList.add('momo-support-active');
     back.focus();
