@@ -1,5 +1,5 @@
 import { assistantName, catalog, knownIds, questions, quickAnswer } from './catalog.mjs';
-import { mountSupport } from './support-widget.mjs?v=aa5e0bfc123d';
+import { mountSupport } from './support-widget.mjs?v=1e37f8a6d365';
 
 const config = document.querySelector('script[data-momo-chat]');
 const endpoint = config?.dataset.momoChat;
@@ -10,14 +10,12 @@ const localized = {
     launcher: `打开 ${assistantName} 对话`, close: '收起对话',
     intro: '你好，欢迎来到 Clare 的作品集！想先看看作品、试玩游戏，还是找 Clare 的联系方式？',
     placeholder: '问我一个关于作品的问题…', send: '发送',
-    onlineContact: '在线联系',
     waiting: `${assistantName} 正在想…`, quick: '正在使用站内快捷问答', offline: '正在使用浏览器里的快捷问答', chat: '对话', you: '你'
   },
   en: {
     launcher: `Open ${assistantName} chat`, close: 'Close chat',
     intro: 'Hi, welcome to Clare’s portfolio! Want to explore the projects, try a game, or get in touch with Clare?',
     placeholder: 'Ask me about the work…', send: 'Send',
-    onlineContact: 'Contact Clare',
     waiting: `${assistantName} is thinking…`, quick: 'Quick answers are active', offline: 'Quick answers are running in your browser', chat: 'Conversation', you: 'You'
   }
 };
@@ -103,7 +101,6 @@ function updateLabels() {
   widget.querySelector('.momo-welcome').textContent = copy.intro;
   contactUrl.searchParams.set('lang', lang === 'zh' ? 'zh-CN' : 'en');
   transfer.href = contactUrl.href;
-  transfer.textContent = copy.onlineContact;
   close.setAttribute('aria-label', copy.close);
   log.setAttribute('aria-label', copy.chat);
   input.setAttribute('aria-label', copy.placeholder);

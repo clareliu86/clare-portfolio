@@ -3,6 +3,7 @@ const protocol = 'cc-support';
 
 const copy = {
   zh: {
+    entry: '在线聊天', entryUnavailable: '在线聊天（暂未开启）',
     back: '返回 CC', enter: '联系 Clare', send: '发送',
     body: '你的消息', email: '回复邮箱（选填）', you: '你', reconnecting: '连接中…',
     online: 'Clare 在线。发送第一条消息后等待接入。',
@@ -13,6 +14,7 @@ const copy = {
     rate: '消息发送太快，请稍等片刻。'
   },
   en: {
+    entry: 'Live chat', entryUnavailable: 'Live chat (not available yet)',
     back: 'Back to CC', enter: 'Contact Clare', send: 'Send',
     body: 'Your message', email: 'Reply email (optional)', you: 'You', reconnecting: 'Connecting…',
     online: 'Clare is online. Send a message to request a chat.',
@@ -44,9 +46,11 @@ function storeSession(session) {
 }
 
 export function mountSupport(dialog, endpoint, pageLanguage) {
-  if (!endpoint || !globalThis.crypto?.randomUUID) return () => {};
-  const base = new URL('/support/', endpoint);
   const transfer = dialog.querySelector('.momo-transfer');
+  if (!endpoint || !globalThis.crypto?.randomUUID) {
+    return () => { transfer.textContent = copy[pageLanguage()].entryUnavailable; };
+  }
+  const base = new URL('/support/', endpoint);
   const panel = document.createElement('section');
   panel.className = 'momo-support';
   panel.innerHTML = `
@@ -93,6 +97,7 @@ export function mountSupport(dialog, endpoint, pageLanguage) {
 
   function paint() {
     const strings = copy[pageLanguage()];
+    transfer.textContent = available ? strings.entry : strings.entryUnavailable;
     panel.querySelector('h3').textContent = strings.enter;
     back.textContent = strings.back;
     reset.textContent = strings.reset;
@@ -216,18 +221,16 @@ export function mountSupport(dialog, endpoint, pageLanguage) {
   });
 
   async function probe() {
+    let status;
     try {
       const result = await request('status');
-      if (!result.ok) {
-        available = false;
-        return;
-      }
-      online = (await result.json()).online;
-      available = true;
-      paint();
+      if (result.ok) status = await result.json();
     } catch {
-      available = false;
+      // The contact page is available as a fallback.
     }
+    available = typeof status?.online === 'boolean';
+    online = status?.online === true;
+    paint();
   }
 
   transfer.addEventListener('click', event => {
