@@ -181,7 +181,8 @@
   background: rgb(16 25 19 / 52%);
   overflow-wrap: anywhere;
 }
-.momo-log { display: grid; gap: 10px; margin-top: 10px; }
+.momo-log { display: grid; gap: 10px; }
+.momo-log:not(:empty) { margin-top: 10px; }
 .momo-user {
   justify-self: end;
   border-color: transparent;
@@ -209,17 +210,7 @@
   border-top: 1px solid var(--momo-rule);
   background: var(--momo-strip);
 }
-.momo-suggestions:not(:empty) { margin-bottom: 8px; }
-.momo-recording:not([hidden]) {
-  display: flex;
-  align-items: flex-start;
-  gap: 7px;
-  margin-bottom: 8px;
-  color: var(--momo-muted);
-  font-size: .75rem;
-  line-height: 1.35;
-}
-.momo-recording input { flex: none; margin: 1px 0 0; accent-color: var(--momo-accent); }
+.momo-suggestions:not(:empty) { margin-top: 8px; }
 .momo-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 7px; }
 .momo-form input {
   width: 100%;
