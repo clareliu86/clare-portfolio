@@ -200,11 +200,10 @@
       position: sticky;
       top: 0;
       display: grid;
-      grid-template-rows: 85% 3% 12%;
+      place-items: center;
       height: 100svh;
       background: #f2f2f2;
     }
-    .preview-image { display: grid; place-items: center; }
     .frame {
       position: relative;
       width: min(42%, 24rem);
@@ -218,12 +217,6 @@
       width: 100%;
       height: 100%;
     }
-    .preview-divider {
-      border-top: 2px solid #a2a2a2;
-      border-bottom: 1px solid #b4b4b4;
-      background: #ebebeb;
-    }
-    .preview-base { background: #d5d5d5; }
 
     .content {
       display: flex;
@@ -883,17 +876,13 @@
   </nav>
   <main class="layout">
     <aside class="preview" aria-hidden="true">
-      <div class="preview-image">
-        <div class="frame">
-          <canvas id="momo-earth"></canvas>
-          <img id="momo-earth-sprite" src="assets/portfolio/a1757312532b22fee427.webp" alt="" hidden>
-          <img data-momo-flag="cn" src="assets/portfolio/fdbfb0d49ec098827d28.png" alt="" hidden>
-          <img data-momo-flag="ca" src="assets/portfolio/c6a0b1b087f62170a41c.png" alt="" hidden>
-          <img data-momo-flag="hk" src="assets/portfolio/3d4475b36859219c643f.png" alt="" hidden>
-        </div>
+      <div class="frame">
+        <canvas id="momo-earth"></canvas>
+        <img id="momo-earth-sprite" src="assets/portfolio/a1757312532b22fee427.webp" alt="" hidden>
+        <img data-momo-flag="cn" src="assets/portfolio/fdbfb0d49ec098827d28.png" alt="" hidden>
+        <img data-momo-flag="ca" src="assets/portfolio/c6a0b1b087f62170a41c.png" alt="" hidden>
+        <img data-momo-flag="hk" src="assets/portfolio/3d4475b36859219c643f.png" alt="" hidden>
       </div>
-      <div class="preview-divider"></div>
-      <div class="preview-base"></div>
     </aside>
     <div class="content">
       <header class="intro columns">
