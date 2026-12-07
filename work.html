@@ -786,12 +786,20 @@
       height: var(--map-step-size);
       padding: 0;
       border: 0;
-      border-radius: 50%;
       transform: translateY(-50%);
-      background: var(--paper);
-      font: 500 1.25rem/1 var(--mono);
+      background: transparent;
+      color: #fff;
     }
-    .map-step:hover { background: #eee; }
+    .map-step::before {
+      content: "";
+      width: 12px;
+      height: 12px;
+      border-top: 1px solid currentColor;
+      border-right: 1px solid currentColor;
+      transform: translateX(-3px) rotate(45deg);
+      filter: drop-shadow(0 0 2px rgb(0 0 0 / 85%));
+    }
+    .map-step--previous::before { transform: translateX(3px) rotate(-135deg); }
     .map-step:focus-visible { outline-color: #fff; }
     .map-step--previous { left: max(var(--map-step-inset), env(safe-area-inset-left)); }
     .map-step--next { right: max(var(--map-step-inset), env(safe-area-inset-right)); }
@@ -953,12 +961,12 @@
     <form class="map-close" method="dialog">
       <button class="close" aria-label="Close image preview" data-zh-label="关闭大图预览"></button>
     </form>
-    <button class="map-step map-step--previous" type="button" aria-label="Previous image" data-zh-label="上一张图片" hidden>&lt;</button>
+    <button class="map-step map-step--previous" type="button" aria-label="Previous image" data-zh-label="上一张图片" hidden></button>
     <div class="map-viewport" id="system-map-viewport">
       <button class="map-image" id="system-map-image" type="button" aria-label="Zoom image"
               aria-pressed="false" autofocus></button>
     </div>
-    <button class="map-step map-step--next" type="button" aria-label="Next image" data-zh-label="下一张图片" hidden>&gt;</button>
+    <button class="map-step map-step--next" type="button" aria-label="Next image" data-zh-label="下一张图片" hidden></button>
   </dialog>
 
   <template id="airgrid-network-template">
