@@ -501,10 +501,10 @@
       <h1 class="wordmark" id="site-title">Clare LIU</h1>
 
       <div class="cv-actions" role="group" aria-label="CV" data-zh-label="简历">
-        <button type="button" class="control" disabled>ENG CV<svg class="cv-download" width="14" height="14" viewBox="0 0 14 14" fill="none"
+        <a class="control" href="assets/portfolio/2281532e5df18bbbbcba.pdf" download="2027_Clare Liu_Portfolio.pdf">ENG CV<svg class="cv-download" width="14" height="14" viewBox="0 0 14 14" fill="none"
                stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"
-               aria-hidden="true" focusable="false"><path d="M7 2.25v6.5m-2.5-2.5L7 8.75l2.5-2.5M2.75 9v2.5h8.5V9"/></svg></button>
-        <a class="control" href="assets/portfolio/d4c4e220d70c3c911869.pdf" download="2027_刘晨_简历(1).pdf"><span data-zh="中文简历">CHN CV</span><svg class="cv-download" width="14" height="14" viewBox="0 0 14 14" fill="none"
+               aria-hidden="true" focusable="false"><path d="M7 2.25v6.5m-2.5-2.5L7 8.75l2.5-2.5M2.75 9v2.5h8.5V9"/></svg></a>
+        <a class="control" id="chinese-cv" href="assets/portfolio/d4c4e220d70c3c911869.pdf" download="2027_刘晨_简历(1).pdf"><span data-zh="中文简历">CHN CV</span><svg class="cv-download" width="14" height="14" viewBox="0 0 14 14" fill="none"
                stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"
                aria-hidden="true" focusable="false"><path d="M7 2.25v6.5m-2.5-2.5L7 8.75l2.5-2.5M2.75 9v2.5h8.5V9"/></svg></a>
       </div>
@@ -676,7 +676,7 @@
     const contactLink = document.querySelector('#contact-link');
     const experienceRecords = document.querySelector('[aria-labelledby="experience-label"]');
     const cvActions = document.querySelector('.cv-actions');
-    const chineseCV = cvActions.querySelector('[download]');
+    const chineseCV = document.querySelector('#chinese-cv');
     const textTranslations = Array.from(document.querySelectorAll('[data-zh]'), (element) => ({
       element, english: element.textContent, chinese: element.dataset.zh
     }));
